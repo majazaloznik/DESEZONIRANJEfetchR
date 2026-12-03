@@ -2,18 +2,21 @@
 % Please edit documentation in R/utilities.R
 \name{check_folder_names}
 \alias{check_folder_names}
-\title{Stop if any folder name doesn't match the expected pattern}
+\title{Stop if a folder looks like a misnamed period folder}
 \usage{
 check_folder_names(dirs, pattern, where)
 }
 \arguments{
 \item{dirs}{folder names found}
 
-\item{pattern}{regex they should all match}
+\item{pattern}{regex the period folders match}
 
 \item{where}{parent folder, for the error message}
 }
 \description{
-Stop if any folder name doesn't match the expected pattern
+Flags folders that don't match `pattern` but contain a year at least as
+recent as the newest matching folder, e.g. "03 2026" next to "Q2 2026".
+Folders without a year ("arhiv", "predhodni podatki") or with an older one
+("L.2011") are other people's business and are ignored.
 }
 \keyword{internal}

@@ -86,6 +86,18 @@ test_that("find_most_recent_file errors on a misnamed year folder", {
     "not matching pattern.*'2026'")
 })
 
+test_that("find_most_recent_file ignores unrelated and old folders", {
+  base_dir <- withr::local_tempdir()
+  dir.create(file.path(base_dir, "Leto 2026", "Q2 2026"), recursive = TRUE)
+  dir.create(file.path(base_dir, "L.2011"))                     # old naming
+  dir.create(file.path(base_dir, "predhodni podatki"))          # no year
+  dir.create(file.path(base_dir, "Leto 2026", "End-point problemi"))
+  file.create(file.path(base_dir, "Leto 2026", "Q2 2026", "ILO.xls"))
+
+  res <- find_most_recent_file(base_dir, "^ILO", "Leto \\d{4}", "Q\\d \\d{4}")
+  expect_match(res$path, "Q2 2026")
+})
+
 test_that("get_all_recent_files reports failed sources in attribute file_errors", {
   base_dir <- withr::local_tempdir()
   dir.create(file.path(base_dir, "ok", "Leto 2026", "Q2 2026"), recursive = TRUE)

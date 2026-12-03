@@ -1,11 +1,26 @@
-#' Stop if any folder name doesn't match the expected pattern
+#' Stop if a folder looks like a misnamed period folder
+#'
+#' Flags folders that don't match `pattern` but contain a year at least as
+#' recent as the newest matching folder, e.g. "03 2026" next to "Q2 2026".
+#' Folders without a year ("arhiv", "predhodni podatki") or with an older one
+#' ("L.2011") are other people's business and are ignored.
 #'
 #' @param dirs folder names found
-#' @param pattern regex they should all match
+#' @param pattern regex the period folders match
 #' @param where parent folder, for the error message
 #' @keywords internal
 check_folder_names <- function(dirs, pattern, where) {
-  bad <- dirs[!grepl(pattern, dirs)]
+  year_of <- function(x) {          # first 4-digit number in each name, NA if none
+    pos <- regexpr("\\d{4}", x)
+    out <- rep(NA_integer_, length(x))
+    out[pos > 0] <- as.integer(regmatches(x, pos))
+    out
+  }
+  matching <- grepl(pattern, dirs)
+  good_years <- year_of(dirs[matching])
+  latest <- if (any(!is.na(good_years))) max(good_years, na.rm = TRUE) else -Inf
+  other_years <- year_of(dirs[!matching])
+  bad <- dirs[!matching][!is.na(other_years) & other_years >= latest]
   if (length(bad) > 0)
     stop("Folder(s) not matching pattern '", pattern, "' in ", where, ": ",
          paste0("'", bad, "'", collapse = ", "), call. = FALSE)
