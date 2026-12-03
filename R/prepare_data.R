@@ -30,7 +30,7 @@
 #' @export
 prepare_vintage_table <- function(file_paths_df,
                                   con,
-                                  config = desezoniranje_config,
+                                  config = DESEZONIRANJEfetchR::desezoniranje_config,
                                   schema = "platform") {
 
   # Get all source names that need checking
@@ -133,7 +133,7 @@ prepare_vintage_table <- function(file_paths_df,
 #'
 #' @return A list with data, table_id, dimension_names, dimension_ids, and interval_id
 #' @export
-prepare_datapoint_table <- function(df, table_name, con, config = desezoniranje_config, schema = "platform") {
+prepare_datapoint_table <- function(df, table_name, con, config = DESEZONIRANJEfetchR::desezoniranje_config, schema = "platform") {
 
   # Parse table_name to get table_code and SA status
   parts <- stringr::str_split(table_name, "_")[[1]]

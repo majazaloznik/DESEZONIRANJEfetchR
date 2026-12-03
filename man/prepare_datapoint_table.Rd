@@ -8,7 +8,7 @@ prepare_datapoint_table(
   df,
   table_name,
   con,
-  config = desezoniranje_config,
+  config = DESEZONIRANJEfetchR::desezoniranje_config,
   schema = "platform"
 )
 }

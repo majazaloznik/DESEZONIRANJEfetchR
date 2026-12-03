@@ -4,7 +4,11 @@
 \alias{prepare_series_table}
 \title{Prepare table to insert into `series` table}
 \usage{
-prepare_series_table(con, config = desezoniranje_config, schema = "platform")
+prepare_series_table(
+  con,
+  config = DESEZONIRANJEfetchR::desezoniranje_config,
+  schema = "platform"
+)
 }
 \arguments{
 \item{con}{Connection to the database}

@@ -155,7 +155,7 @@ find_most_recent_file <- function(base_path, file_pattern, year_pattern, month_p
 #'
 #' @export
 
-get_all_recent_files <- function(config = desezoniranje_config) {
+get_all_recent_files <- function(config = DESEZONIRANJEfetchR::desezoniranje_config) {
   safely_find_file <- purrr::safely(find_most_recent_file)
 
   results <- purrr::map(config, ~{

@@ -4,7 +4,11 @@
 \alias{prepare_category_table}
 \title{Prepare table to insert into `category` table}
 \usage{
-prepare_category_table(con, config = desezoniranje_config, schema = "platform")
+prepare_category_table(
+  con,
+  config = DESEZONIRANJEfetchR::desezoniranje_config,
+  schema = "platform"
+)
 }
 \arguments{
 \item{con}{connection to the database}

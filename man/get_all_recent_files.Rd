@@ -4,7 +4,7 @@
 \alias{get_all_recent_files}
 \title{Get all recent DESEZONIRANJE file paths}
 \usage{
-get_all_recent_files(config = desezoniranje_config)
+get_all_recent_files(config = DESEZONIRANJEfetchR::desezoniranje_config)
 }
 \arguments{
 \item{config}{List of configurations. Defaults to `desezoniranje_config`.

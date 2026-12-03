@@ -6,7 +6,7 @@
 \usage{
 prepare_category_table_table(
   con,
-  config = desezoniranje_config,
+  config = DESEZONIRANJEfetchR::desezoniranje_config,
   schema = "platform"
 )
 }

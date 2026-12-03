@@ -6,7 +6,7 @@
 \usage{
 DESEZ_import_data_points(
   con,
-  config = desezoniranje_config,
+  config = DESEZONIRANJEfetchR::desezoniranje_config,
   schema = "platform"
 )
 }

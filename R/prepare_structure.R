@@ -39,7 +39,7 @@ prepare_source_table <- function(con, schema = "platform") {
 #'
 #' @export
 prepare_table_table <- function(con,
-                                config = desezoniranje_config,
+                                config = DESEZONIRANJEfetchR::desezoniranje_config,
                                 schema = "platform",
                                 keep_vintage = FALSE) {
 
@@ -78,7 +78,7 @@ prepare_table_table <- function(con,
 #' used to describe the DESEZONIRANJE ecosystem
 #' @export
 #'
-prepare_category_table <- function(con, config = desezoniranje_config, schema = "platform") {
+prepare_category_table <- function(con, config = DESEZONIRANJEfetchR::desezoniranje_config, schema = "platform") {
   source_id <- UMARaccessR::sql_get_source_code_from_source_name(con, "DESEZ", schema)
   table_info <- config |>
     purrr::map_dfr(~{
@@ -110,7 +110,7 @@ prepare_category_table <- function(con, config = desezoniranje_config, schema = 
 #' @export
 #'
 prepare_category_relationship_table <- function(con,
-                                                config = desezoniranje_config,
+                                                config = DESEZONIRANJEfetchR::desezoniranje_config,
                                                 schema = "platform") {
   source_id <- UMARaccessR::sql_get_source_code_from_source_name(con, "DESEZ", schema)
   cat_names <- desezoniranje_config |>
@@ -138,7 +138,7 @@ prepare_category_relationship_table <- function(con,
 #' each table-category relationship.
 #' @export
 #' @importFrom stats na.omit
-prepare_category_table_table <- function(con, config = desezoniranje_config, schema = "platform") {
+prepare_category_table_table <- function(con, config = DESEZONIRANJEfetchR::desezoniranje_config, schema = "platform") {
   source_id <- UMARaccessR::sql_get_source_code_from_source_name(con, "DESEZ", schema)
   config |>
     purrr::map_dfr(~{
@@ -166,7 +166,7 @@ prepare_category_table_table <- function(con, config = desezoniranje_config, sch
 #' @return a dataframe with the `table_id`, `dimension_name`, `time` columns for
 #' each dimension of this table.
 #' @export
-prepare_table_dimensions_table <- function(con, config = desezoniranje_config, schema = "platform"){
+prepare_table_dimensions_table <- function(con, config = DESEZONIRANJEfetchR::desezoniranje_config, schema = "platform"){
   config |>
     purrr::map_dfr(~{
       data.frame(table_code = .x$table_id,
@@ -198,7 +198,7 @@ prepare_table_dimensions_table <- function(con, config = desezoniranje_config, s
 #' @export
 #' @importFrom stats na.omit
 prepare_dimension_levels_table <- function(con,
-                                           config = desezoniranje_config,
+                                           config = DESEZONIRANJEfetchR::desezoniranje_config,
                                            schema = "platform") {
   unique_tables <- config |>
     purrr::map_chr("table_id") |>
@@ -264,7 +264,7 @@ prepare_dimension_levels_table <- function(con,
 #'   `unit_id`, and `interval_id` for each series.
 #' @export
 prepare_series_table <- function(con,
-                                 config = desezoniranje_config,
+                                 config = DESEZONIRANJEfetchR::desezoniranje_config,
                                  schema = "platform") {
   unique_tables <- config |>
     purrr::map_chr("table_id") |>
@@ -329,7 +329,7 @@ prepare_series_table <- function(con,
 #' @export
 #'
 prepare_series_levels_table <- function(con,
-                                        config = desezoniranje_config,
+                                        config = DESEZONIRANJEfetchR::desezoniranje_config,
                                         schema = "platform") {
   unique_tables <- config |>
     purrr::map_chr("table_id") |>

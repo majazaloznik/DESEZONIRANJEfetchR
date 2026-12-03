@@ -4,7 +4,10 @@
 \alias{extract_all_desezoniranje_data}
 \title{Extract all DESEZONIRANJE data from Excel files}
 \usage{
-extract_all_desezoniranje_data(file_paths_df, config = desezoniranje_config)
+extract_all_desezoniranje_data(
+  file_paths_df,
+  config = DESEZONIRANJEfetchR::desezoniranje_config
+)
 }
 \arguments{
 \item{file_paths_df}{Data frame with source_name, file_path, and file_mtime columns,

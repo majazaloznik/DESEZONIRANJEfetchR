@@ -12,7 +12,7 @@
 #' @returns nothing
 #' @export
 #'
-DESEZ_import_structure <- function(con,  config = desezoniranje_config,
+DESEZ_import_structure <- function(con,  config = DESEZONIRANJEfetchR::desezoniranje_config,
                                 schema = "platform",
                                 keep_vintage = FALSE) {
   message("Importing structure data for DESEZONIRANJE into schema ", schema)
@@ -82,7 +82,7 @@ DESEZ_import_structure <- function(con,  config = desezoniranje_config,
 #'   empty list if nothing was new).
 #' @export
 DESEZ_import_data_points <- function(con,
-                                     config = desezoniranje_config,
+                                     config = DESEZONIRANJEfetchR::desezoniranje_config,
                                      schema = "platform") {
   message("Importing data points from DESEZONIRANJE into schema ", schema)
   # Get file paths with timestamps

@@ -7,7 +7,7 @@
 prepare_vintage_table(
   file_paths_df,
   con,
-  config = desezoniranje_config,
+  config = DESEZONIRANJEfetchR::desezoniranje_config,
   schema = "platform"
 )
 }
