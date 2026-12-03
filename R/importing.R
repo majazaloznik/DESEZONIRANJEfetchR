@@ -76,26 +76,32 @@ DESEZ_import_structure <- function(con,  config = desezoniranje_config,
 #' @param config List of configurations. Defaults to desezoniranje_config.
 #' @param schema Schema name, defaults to "platform"
 #'
-#' @return Insertion results (invisibly)
+#' @return list (invisibly): `file_errors` (named character vector of sources
+#'   whose file couldn't be found, with the reason; empty if none), `vintages`
+#'   (NULL if nothing was new) and `datapoints` (one insert result per table,
+#'   empty list if nothing was new).
 #' @export
 DESEZ_import_data_points <- function(con,
                                      config = desezoniranje_config,
                                      schema = "platform") {
   message("Importing data points from DESEZONIRANJE into schema ", schema)
-  # Collect outputs into one result list
-  result <- list()
   # Get file paths with timestamps
   message("Finding most recent files...")
   file_paths_df <- get_all_recent_files(config = config)
+  file_errors <- attr(file_paths_df, "file_errors")
+  if (is.null(file_errors)) file_errors <- character()
+  # Collect outputs into one result list; file_errors is always there, so the
+  # caller can report sources whose files weren't found even if nothing was imported
+  result <- list(file_errors = file_errors, vintages = NULL, datapoints = list())
   if (nrow(file_paths_df) == 0) {
-    warning("No files found, exiting.")
-    return(invisible(NULL))}
+    message("No files found, exiting.")
+    return(invisible(result))}
   # Prepare vintage table
   message("Preparing vintages...")
   vintage_table <- prepare_vintage_table(file_paths_df, con, config, schema)
   if (nrow(vintage_table) == 0) {
-    warning("No new vintages to insert, exiting.")
-    return(invisible(NULL))}
+    message("No new vintages to insert, exiting.")
+    return(invisible(result))}
   # Insert vintages
   message("Inserting ", nrow(vintage_table), " vintage records...")
   result$vintages <- UMARimportR::insert_new_vintage(con, vintage_table, schema)

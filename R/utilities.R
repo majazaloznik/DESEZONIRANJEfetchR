@@ -1,3 +1,17 @@
+#' Stop if any folder name doesn't match the expected pattern
+#'
+#' @param dirs folder names found
+#' @param pattern regex they should all match
+#' @param where parent folder, for the error message
+#' @keywords internal
+check_folder_names <- function(dirs, pattern, where) {
+  bad <- dirs[!grepl(pattern, dirs)]
+  if (length(bad) > 0)
+    stop("Folder(s) not matching pattern '", pattern, "' in ", where, ": ",
+         paste0("'", bad, "'", collapse = ", "), call. = FALSE)
+  invisible(TRUE)
+}
+
 #' Find most recent Excel file in nested date folders
 #'
 #' Navigates through year and optionally month/quarter folder structures to locate
@@ -23,6 +37,10 @@
 #'
 #' It selects the lexicographically maximum year and (if applicable) month folders,
 #' then finds the most recent file matching the pattern based on modification time.
+#'
+#' Stops with an error if a year or month folder doesn't match its pattern
+#' (e.g. "03 2026" next to "Q2 2026"): silently falling back to the previous
+#' folder would import stale data and report "no new data".
 #'
 #' Stops with error if no matching files found. When multiple files match, selects
 #' the one with the most recent modification time.
@@ -55,6 +73,7 @@ find_most_recent_file <- function(base_path, file_pattern, year_pattern, month_p
 
   # Find most recent year folder
   year_dirs <- list.dirs(base_path, full.names = FALSE, recursive = FALSE)
+  check_folder_names(year_dirs, year_pattern, base_path)
   year_dirs <- year_dirs[grepl(year_pattern, year_dirs)]
 
   if (length(year_dirs) == 0) {
@@ -68,6 +87,7 @@ find_most_recent_file <- function(base_path, file_pattern, year_pattern, month_p
   if (!is.null(month_pattern)) {
     # Case 1: With month folders
     month_dirs <- list.dirs(year_path, full.names = FALSE, recursive = FALSE)
+    check_folder_names(month_dirs, month_pattern, year_path)
     month_dirs <- month_dirs[grepl(month_pattern, month_dirs)]
 
     if (length(month_dirs) == 0) {
@@ -115,9 +135,9 @@ find_most_recent_file <- function(base_path, file_pattern, year_pattern, month_p
 #' @param config List of configurations. Defaults to `desezoniranje_config`.
 #'   Primarily for testing purposes.
 #'
-#' @return Named character vector of file paths. Names correspond to entries
-#'   in `desezoniranje_config`. Failed lookups are omitted from the result
-#'   and reported via warning.
+#' @return Data frame (source_name, file_path, file_mtime). Failed lookups are
+#'   omitted, reported via warning, and returned as the attribute
+#'   `file_errors`: a named character vector of error messages (empty if none).
 #'
 #' @details
 #' This function wraps `find_most_recent_file()` with `purrr::safely()` to
@@ -154,21 +174,25 @@ get_all_recent_files <- function(config = desezoniranje_config) {
   # Filter out NULL results (failed lookups)
   has_error <- !purrr::map_lgl(errors, is.null)
 
-  if (any(has_error)) {
-    failed_tables <- names(config)[has_error]
-    warning("Failed to find files for: ", paste(failed_tables, collapse = ", "))
+  file_errors <- purrr::map_chr(errors[has_error], conditionMessage)
+  if (length(file_errors) > 0) {
+    warning("Failed to find files for: ",
+            paste0(names(file_errors), " (", file_errors, ")", collapse = "; "),
+            call. = FALSE)
   }
 
   # Return only successful results as data frame
   successes <- successes[!has_error]
 
-  data.frame(
+  out <- data.frame(
     source_name = names(successes),
     file_path = purrr::map_chr(successes, "path"),
     file_mtime = purrr::map_dbl(successes, ~as.numeric(.x$mtime)),
     stringsAsFactors = FALSE
   ) |>
     dplyr::mutate(file_mtime = as.POSIXct(file_mtime, origin = "1970-01-01"))
+  attr(out, "file_errors") <- file_errors
+  out
 }
 
 

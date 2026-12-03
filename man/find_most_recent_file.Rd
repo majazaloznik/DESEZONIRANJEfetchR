@@ -41,6 +41,10 @@ The function handles two folder structures:
 It selects the lexicographically maximum year and (if applicable) month folders,
 then finds the most recent file matching the pattern based on modification time.
 
+Stops with an error if a year or month folder doesn't match its pattern
+(e.g. "03 2026" next to "Q2 2026"): silently falling back to the previous
+folder would import stale data and report "no new data".
+
 Stops with error if no matching files found. When multiple files match, selects
 the one with the most recent modification time.
 }

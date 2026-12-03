@@ -18,7 +18,10 @@ DESEZ_import_data_points(
 \item{schema}{Schema name, defaults to "platform"}
 }
 \value{
-Insertion results (invisibly)
+list (invisibly): `file_errors` (named character vector of sources
+  whose file couldn't be found, with the reason; empty if none), `vintages`
+  (NULL if nothing was new) and `datapoints` (one insert result per table,
+  empty list if nothing was new).
 }
 \description{
 Function to prepare and insert DESEZONIRANJE data points. The function first prepares

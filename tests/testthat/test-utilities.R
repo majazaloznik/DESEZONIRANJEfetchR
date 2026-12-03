@@ -63,6 +63,45 @@ test_that("find_most_recent_file errors when no files match", {
   )
 })
 
+test_that("find_most_recent_file errors on a misnamed quarter folder", {
+  base_dir <- withr::local_tempdir()
+  dir.create(file.path(base_dir, "Leto 2026", "Q2 2026"), recursive = TRUE)
+  dir.create(file.path(base_dir, "Leto 2026", "03 2026"))          # should be Q3 2026
+  file.create(file.path(base_dir, "Leto 2026", "Q2 2026", "Stopnja ILO - Q2 2026.xls"))
+  file.create(file.path(base_dir, "Leto 2026", "03 2026", "Stopnja ILO - Q3 2026.xls"))
+
+  expect_error(
+    find_most_recent_file(base_dir, "^Stopnja ILO", "Leto \\d{4}", "Q\\d \\d{4}"),
+    "not matching pattern.*'03 2026'")
+})
+
+test_that("find_most_recent_file errors on a misnamed year folder", {
+  base_dir <- withr::local_tempdir()
+  dir.create(file.path(base_dir, "Leto 2025", "Q4 2025"), recursive = TRUE)
+  dir.create(file.path(base_dir, "2026"))
+  file.create(file.path(base_dir, "Leto 2025", "Q4 2025", "ILO.xls"))
+
+  expect_error(
+    find_most_recent_file(base_dir, "^ILO", "Leto \\d{4}", "Q\\d \\d{4}"),
+    "not matching pattern.*'2026'")
+})
+
+test_that("get_all_recent_files reports failed sources in attribute file_errors", {
+  base_dir <- withr::local_tempdir()
+  dir.create(file.path(base_dir, "ok", "Leto 2026", "Q2 2026"), recursive = TRUE)
+  file.create(file.path(base_dir, "ok", "Leto 2026", "Q2 2026", "ILO.xls"))
+  dir.create(file.path(base_dir, "bad", "Leto 2026", "03 2026"), recursive = TRUE)
+  cfg <- list(
+    good = list(base_path = file.path(base_dir, "ok"), file_pattern = "^ILO",
+                year_folder_pattern = "Leto \\d{4}", month_folder_pattern = "Q\\d \\d{4}"),
+    broken = list(base_path = file.path(base_dir, "bad"), file_pattern = "^ILO",
+                  year_folder_pattern = "Leto \\d{4}", month_folder_pattern = "Q\\d \\d{4}"))
+
+  expect_warning(res <- get_all_recent_files(config = cfg), "broken.*03 2026")
+  expect_equal(res$source_name, "good")
+  expect_named(attr(res, "file_errors"), "broken")
+})
+
 test_that("get_all_recent_files returns named vector of file paths", {
   # Create temporary base directories for two mock data sources
   base_dir_1 <- withr::local_tempdir()
@@ -154,7 +193,7 @@ test_that("get_all_recent_files returns empty vector when all sources fail", {
 
   expect_warning(
     result <- get_all_recent_files(config = mock_config),
-    "Failed to find files for: fail_1, fail_2"
+    "Failed to find files for: fail_1 .*; fail_2 "
   )
   expect_equal(nrow(result), 0)
 })

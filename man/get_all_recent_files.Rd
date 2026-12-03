@@ -11,9 +11,9 @@ get_all_recent_files(config = desezoniranje_config)
 Primarily for testing purposes.}
 }
 \value{
-Named character vector of file paths. Names correspond to entries
-  in `desezoniranje_config`. Failed lookups are omitted from the result
-  and reported via warning.
+Data frame (source_name, file_path, file_mtime). Failed lookups are
+  omitted, reported via warning, and returned as the attribute
+  `file_errors`: a named character vector of error messages (empty if none).
 }
 \description{
 Finds the most recent Excel file for each data source configured in

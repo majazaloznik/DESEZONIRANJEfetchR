@@ -85,7 +85,7 @@ test_that("DESEZ_import_data_points works correctly", {
 
     result <- DESEZ_import_data_points(con_test)
 
-    expect_equal(names(result), c("vintages", "datapoints"))
+    expect_equal(names(result), c("file_errors", "vintages", "datapoints"))
     expect_equal(result$vintages, mock_vintage_result)
     expect_equal(length(result$datapoints), 20)
     expect_true(all(purrr::map_lgl(result$datapoints, is.list)))
